@@ -12,14 +12,21 @@ use Symfony\AI\Platform\ModelRouterInterface;
 use Symfony\AI\Platform\Platform;
 use Symfony\AI\Platform\Provider;
 use Symfony\AI\Platform\ProviderInterface;
+use Symfony\Component\HttpClient\EventSourceHttpClient;
+use Symfony\Component\HttpClient\HttpClient;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
 
+/**
+ * Creates a platform on the Cloud Agents API when only an API key is given, and on the local CLI otherwise.
+ * To run the CLI with an API key, pass it as "CURSOR_API_KEY" in $environment.
+ */
 final class Factory
 {
     /**
-     * @param string|null           $apiKey      Cursor API key, null to use the session of "cursor-agent login"
+     * @param string|null           $apiKey      Cursor API key; without $cliBinary nor $workspace, selects the API
      * @param string|null           $workspace   Directory the CLI may work in; null denies every tool
-     * @param array<string, string> $environment
+     * @param array<string, string> $environment Environment of the CLI
      * @param non-empty-string      $name
      */
     public static function createProvider(
@@ -34,11 +41,25 @@ final class Factory
         ?EventDispatcherInterface $eventDispatcher = null,
         ?LoggerInterface $logger = null,
         string $name = 'cursor',
+        ?HttpClientInterface $httpClient = null,
     ): ProviderInterface {
+        if (null !== $apiKey && '' !== $apiKey && null === $cliBinary && null === $workspace) {
+            $httpClient = $httpClient instanceof EventSourceHttpClient ? $httpClient : new EventSourceHttpClient($httpClient ?? HttpClient::create());
+            $modelClient = new Api\ModelClient($httpClient, $apiKey, $timeout);
+            $resultConverter = new Api\ResultConverter();
+        } else {
+            if (null !== $apiKey && '' !== $apiKey) {
+                $environment['CURSOR_API_KEY'] = $apiKey;
+            }
+
+            $modelClient = new ModelClient($cliBinary, $workspace, $timeout, $environment, $logger ?? new NullLogger());
+            $resultConverter = new ResultConverter();
+        }
+
         return new Provider(
             $name,
-            [new ModelClient($apiKey, $cliBinary, $workspace, $timeout, $environment, $logger ?? new NullLogger())],
-            [new ResultConverter()],
+            [$modelClient],
+            [$resultConverter],
             $modelCatalog,
             $contract ?? CursorContract::create(),
             $eventDispatcher,
@@ -46,9 +67,9 @@ final class Factory
     }
 
     /**
-     * @param string|null           $apiKey      Cursor API key, null to use the session of "cursor-agent login"
+     * @param string|null           $apiKey      Cursor API key; without $cliBinary nor $workspace, selects the API
      * @param string|null           $workspace   Directory the CLI may work in; null denies every tool
-     * @param array<string, string> $environment
+     * @param array<string, string> $environment Environment of the CLI
      * @param non-empty-string      $name
      */
     public static function createPlatform(
@@ -64,9 +85,10 @@ final class Factory
         ?LoggerInterface $logger = null,
         string $name = 'cursor',
         ?ModelRouterInterface $modelRouter = null,
+        ?HttpClientInterface $httpClient = null,
     ): Platform {
         return new Platform(
-            [self::createProvider($apiKey, $cliBinary, $workspace, $timeout, $environment, $modelCatalog, $contract, $eventDispatcher, $logger, $name)],
+            [self::createProvider($apiKey, $cliBinary, $workspace, $timeout, $environment, $modelCatalog, $contract, $eventDispatcher, $logger, $name, $httpClient)],
             $modelRouter ?? new CatalogBasedModelRouter(),
             $eventDispatcher,
         );

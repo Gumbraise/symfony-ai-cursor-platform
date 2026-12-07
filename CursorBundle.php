@@ -28,7 +28,7 @@ final class CursorBundle extends AbstractBundle
     {
         $definition->rootNode()
             ->children()
-                ->scalarNode('api_key')->info('Null uses the session of "cursor-agent login".')->defaultNull()->end()
+                ->scalarNode('api_key')->info('Uses the Cloud Agents API. Empty uses the local CLI.')->defaultNull()->end()
                 ->scalarNode('binary')->info('Path of the cursor-agent executable.')->defaultNull()->end()
                 ->scalarNode('workspace')->info('Directory the CLI may work in. Null denies every tool.')->defaultNull()->end()
                 ->floatNode('timeout')->defaultValue(300)->end()
@@ -60,6 +60,9 @@ final class CursorBundle extends AbstractBundle
                 null,
                 new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE),
                 new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE),
+                'cursor',
+                null,
+                new Reference('http_client', ContainerInterface::NULL_ON_INVALID_REFERENCE),
             ]);
 
         $builder->registerAliasForArgument('ai.platform.cursor', PlatformInterface::class, 'cursor');

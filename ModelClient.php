@@ -13,14 +13,14 @@ use Symfony\Component\Process\Process;
 
 final class ModelClient implements ModelClientInterface
 {
+    use PromptTrait;
+
     /**
      * @param string|null           $workspace   Directory the CLI may work in, with the permissions it has there.
      *                                           Null (the default) uses a sandbox where every tool is denied.
-     * @param array<string, string> $environment
+     * @param array<string, string> $environment Pass "CURSOR_API_KEY" here to authenticate with a key
      */
     public function __construct(
-        #[\SensitiveParameter]
-        private readonly ?string $apiKey = null,
         private readonly ?string $cliBinary = null,
         private readonly ?string $workspace = null,
         private readonly ?float $timeout = 300,
@@ -40,35 +40,14 @@ final class ModelClient implements ModelClientInterface
      */
     public function request(Model $model, array|string $payload, array $options = []): RawProcessResult
     {
-        if (!empty($options['tools'])) {
-            throw new InvalidArgumentException('The Cursor CLI does not support tool calling.');
-        }
-
-        if (isset($options['response_format'])) {
-            throw new InvalidArgumentException('The Cursor CLI does not support structured output.');
-        }
-
-        if (\is_string($payload)) {
-            $payload = ['prompt' => $payload];
-        }
-
-        if (!\is_string($payload['prompt'] ?? null) || '' === $payload['prompt']) {
-            throw new InvalidArgumentException('The Cursor CLI needs a non-empty prompt: pass a string or a MessageBag ending with a user message.');
-        }
-
+        $input = $this->buildPrompt($payload, $options);
         $command = $this->buildCommand($model->getName(), $options);
         $cwd = $this->workspace ?? $this->sandbox->prepare();
-
-        $environment = $this->environment;
-        if (null !== $this->apiKey && '' !== $this->apiKey) {
-            // Not passed as an argument, which other users of the machine could read.
-            $environment['CURSOR_API_KEY'] = $this->apiKey;
-        }
 
         $this->logger->info('Spawning Cursor CLI subprocess.', ['command' => implode(' ', $command), 'cwd' => $cwd]);
 
         // The prompt goes through standard input: it never reaches a shell.
-        $process = new Process($command, $cwd, $environment, $this->buildInput($payload, $options), $this->timeout);
+        $process = new Process($command, $cwd, $this->environment, $input, $this->timeout);
         $process->start();
 
         return new RawProcessResult($process);
@@ -103,28 +82,6 @@ final class ModelClient implements ModelClientInterface
         }
 
         return $command;
-    }
-
-    /**
-     * @param array<string|int, mixed> $payload
-     * @param array<string, mixed>     $options
-     */
-    private function buildInput(array $payload, array $options): string
-    {
-        $parts = [];
-
-        if ([] !== ($payload['instructions'] ?? [])) {
-            $parts[] = "Instructions:\n".implode("\n", $payload['instructions']);
-        }
-
-        // A resumed session already holds its history.
-        if (!isset($options['session_id']) && [] !== ($payload['history'] ?? [])) {
-            $parts[] = "Previous messages of this conversation:\n".implode("\n", $payload['history']);
-        }
-
-        $parts[] = $payload['prompt'];
-
-        return implode("\n\n", $parts);
     }
 
     private function findBinary(): string

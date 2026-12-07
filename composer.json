@@ -1,0 +1,42 @@
+{
+    "name": "gumbraise/ai-cursor-platform",
+    "description": "Cursor CLI platform bridge for Symfony AI",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": ["ai", "symfony-ai", "cursor"],
+    "require": {
+        "php": ">=8.2",
+        "psr/log": "^3.0",
+        "symfony/ai-platform": "^0.15|^1.0",
+        "symfony/process": "^7.4|^8.0"
+    },
+    "require-dev": {
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^11.5.53",
+        "symfony/config": "^7.4|^8.0",
+        "symfony/dependency-injection": "^7.4|^8.0",
+        "symfony/http-kernel": "^7.4|^8.0"
+    },
+    "suggest": {
+        "symfony/ai-bundle": "To use the platform in agents configured by the AI Bundle"
+    },
+    "autoload": {
+        "psr-4": {
+            "Gumbraise\\AI\\Platform\\Bridge\\Cursor\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Gumbraise\\AI\\Platform\\Bridge\\Cursor\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "analyse": "phpstan analyse"
+    },
+    "minimum-stability": "beta",
+    "prefer-stable": true,
+    "config": {
+        "sort-packages": true
+    }
+}

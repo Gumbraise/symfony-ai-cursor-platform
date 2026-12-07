@@ -1,2 +1,3 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+/Tests export-ignore
+/phpunit.xml.dist export-ignore
+/.git* export-ignore

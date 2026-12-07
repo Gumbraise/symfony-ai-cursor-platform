@@ -67,7 +67,8 @@ final class ResultConverter implements ResultConverterInterface
                 continue;
             }
 
-            if ('heartbeat' === $event['type']) {
+            // Other events, such as "interaction_update" or "status", can come in the middle of a thought.
+            if (!\in_array($event['type'], ['assistant', 'tool_call', 'result'], true)) {
                 continue;
             }
 

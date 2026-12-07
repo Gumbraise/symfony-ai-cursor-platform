@@ -8,6 +8,7 @@ use Symfony\AI\Platform\Exception\IncompleteStreamException;
 use Symfony\AI\Platform\Exception\RuntimeException;
 use Symfony\AI\Platform\Result\DeferredResult;
 use Symfony\AI\Platform\Result\Stream\Delta\TextDelta;
+use Symfony\AI\Platform\Result\Stream\Delta\ThinkingComplete;
 use Symfony\AI\Platform\Result\Stream\Delta\ThinkingDelta;
 use Symfony\AI\Platform\TokenUsage\TokenUsageInterface;
 use Symfony\Component\HttpClient\MockHttpClient;
@@ -49,6 +50,28 @@ final class ResultConverterTest extends TestCase
         $this->assertSame('Hmm', $thinking);
         $this->assertSame('bc-1', $result->getMetadata()->get('session_id'));
         $this->assertInstanceOf(TokenUsageInterface::class, $result->getMetadata()->get('token_usage'));
+    }
+
+    public function testKeepsOneThinkingBlockAcrossOtherEvents()
+    {
+        $result = $this->invoke([
+            $this->event('thinking', ['text' => 'Hm']),
+            $this->event('interaction_update', ['type' => 'thinking-delta', 'text' => 'Hm']),
+            $this->event('thinking', ['text' => 'm']),
+            $this->event('status', ['runId' => 'run-1', 'status' => 'RUNNING']),
+            $this->event('assistant', ['text' => 'Hello']),
+            $this->event('result', ['runId' => 'run-1', 'status' => 'FINISHED', 'text' => 'Hello']),
+            $this->event('done', []),
+        ], ['stream' => true]);
+
+        $blocks = [];
+        foreach ($result->asStream() as $delta) {
+            if ($delta instanceof ThinkingComplete) {
+                $blocks[] = $delta->getThinking();
+            }
+        }
+
+        $this->assertSame(['Hmm'], $blocks);
     }
 
     public function testKeepsTheAnswerWhenTheUsageIsUnavailable()

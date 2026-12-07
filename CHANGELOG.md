@@ -5,3 +5,4 @@ CHANGELOG
 ---
 
  * Add the bridge
+ * Add the Cloud Agents API, used when only an API key is given

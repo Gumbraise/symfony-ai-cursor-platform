@@ -2,7 +2,7 @@
 
 namespace Gumbraise\AI\Platform\Bridge\Cursor;
 
-use Gumbraise\AI\Platform\Bridge\Cursor\Contract\MessageBagNormalizer;
+use Gumbraise\AI\Platform\Bridge\Cursor\Contract\CursorContract;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use Symfony\AI\Platform\Contract;
@@ -40,7 +40,7 @@ final class Factory
             [new ModelClient($apiKey, $cliBinary, $workspace, $timeout, $environment, $logger ?? new NullLogger())],
             [new ResultConverter()],
             $modelCatalog,
-            $contract ?? Contract::create([new MessageBagNormalizer()]),
+            $contract ?? CursorContract::create(),
             $eventDispatcher,
         );
     }

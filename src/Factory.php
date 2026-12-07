@@ -32,12 +32,12 @@ final class Factory
         ModelCatalogInterface $modelCatalog = new ModelCatalog(),
         ?Contract $contract = null,
         ?EventDispatcherInterface $eventDispatcher = null,
-        LoggerInterface $logger = new NullLogger(),
+        ?LoggerInterface $logger = null,
         string $name = 'cursor',
     ): ProviderInterface {
         return new Provider(
             $name,
-            [new ModelClient($apiKey, $cliBinary, $workspace, $timeout, $environment, $logger)],
+            [new ModelClient($apiKey, $cliBinary, $workspace, $timeout, $environment, $logger ?? new NullLogger())],
             [new ResultConverter()],
             $modelCatalog,
             $contract ?? Contract::create([new MessageBagNormalizer()]),
@@ -61,7 +61,7 @@ final class Factory
         ModelCatalogInterface $modelCatalog = new ModelCatalog(),
         ?Contract $contract = null,
         ?EventDispatcherInterface $eventDispatcher = null,
-        LoggerInterface $logger = new NullLogger(),
+        ?LoggerInterface $logger = null,
         string $name = 'cursor',
         ?ModelRouterInterface $modelRouter = null,
     ): Platform {

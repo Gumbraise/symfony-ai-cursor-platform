@@ -9,6 +9,11 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 
 final class CursorBundleTest extends TestCase
 {
+    public function testItsPathIsThePackageRoot(): void
+    {
+        $this->assertSame(\dirname(__DIR__), (new CursorBundle())->getPath());
+    }
+
     public function testRegistersThePlatformWithoutAnyConfiguration(): void
     {
         $container = new ContainerBuilder();

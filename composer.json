@@ -22,12 +22,12 @@
     },
     "autoload": {
         "psr-4": {
-            "Gumbraise\\AI\\Platform\\Bridge\\Cursor\\": "src/"
+            "Gumbraise\\AI\\Platform\\Bridge\\Cursor\\": ""
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Gumbraise\\AI\\Platform\\Bridge\\Cursor\\Tests\\": "tests/"
+            "Gumbraise\\AI\\Platform\\Bridge\\Cursor\\Tests\\": "Tests/"
         }
     },
     "scripts": {

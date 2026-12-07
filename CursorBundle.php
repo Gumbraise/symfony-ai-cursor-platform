@@ -18,6 +18,12 @@ final class CursorBundle extends AbstractBundle
 {
     protected string $extensionAlias = 'cursor';
 
+    public function getPath(): string
+    {
+        // The class sits at the package root: the default would be the parent directory.
+        return __DIR__;
+    }
+
     public function configure(DefinitionConfigurator $definition): void
     {
         $definition->rootNode()

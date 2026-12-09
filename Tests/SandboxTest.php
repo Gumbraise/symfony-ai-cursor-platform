@@ -7,7 +7,7 @@ use PHPUnit\Framework\TestCase;
 
 final class SandboxTest extends TestCase
 {
-    public function testWritesAndRestoresRulesThatDenyEveryTool(): void
+    public function testWritesAndRestoresRulesThatDenyEveryTool()
     {
         $directory = sys_get_temp_dir().'/cursor-sandbox-test-'.bin2hex(random_bytes(6));
         $file = $directory.'/.cursor/cli.json';

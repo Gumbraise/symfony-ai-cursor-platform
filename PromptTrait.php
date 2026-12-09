@@ -17,7 +17,7 @@ trait PromptTrait
      */
     private function buildPrompt(array|string $payload, array $options): string
     {
-        if (!empty($options['tools'])) {
+        if ([] !== ($options['tools'] ?? [])) {
             throw new InvalidArgumentException('Cursor does not support tool calling.');
         }
 

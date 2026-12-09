@@ -75,8 +75,7 @@ final class ResultConverter implements ResultConverterInterface
                 $thinking = null;
             }
 
-            // With partial output, only events that have a timestamp and no "model_call_id" are new text.
-            // The others repeat what was already sent, before a tool call and at the end.
+            // With partial output, only timestamped events without "model_call_id" are new text, others repeat it.
             if ('assistant' === $type && isset($event['timestamp_ms']) && !isset($event['model_call_id'])) {
                 foreach ($event['message']['content'] ?? [] as $content) {
                     if ('text' === ($content['type'] ?? null)) {

@@ -41,7 +41,7 @@ final class MessageBagNormalizer extends ModelContractNormalizer
             } elseif ($message instanceof AssistantMessage && !$message->hasToolCalls()) {
                 $history[] = 'Assistant: '.$message->asText();
             } else {
-                throw new InvalidArgumentException('The Cursor CLI does not support tool calling.');
+                throw new InvalidArgumentException('Cursor does not support tool calling.');
             }
         }
 
@@ -67,7 +67,7 @@ final class MessageBagNormalizer extends ModelContractNormalizer
         $parts = [];
         foreach ($message->getContent() as $content) {
             if (!$content instanceof Text) {
-                throw new InvalidArgumentException(\sprintf('The Cursor CLI only accepts text content, got "%s".', get_debug_type($content)));
+                throw new InvalidArgumentException(\sprintf('Cursor only accepts text content, got "%s".', get_debug_type($content)));
             }
 
             $parts[] = $content->getText();

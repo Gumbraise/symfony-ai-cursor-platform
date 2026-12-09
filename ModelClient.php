@@ -86,10 +86,17 @@ final class ModelClient implements ModelClientInterface
 
     private function findBinary(): string
     {
-        $home = getenv('HOME') ?: getenv('USERPROFILE');
+        if (null !== $this->cliBinary) {
+            return $this->cliBinary;
+        }
 
-        return $this->cliBinary
-            ?? (new ExecutableFinder())->find('cursor-agent', null, $home ? [$home.'/.local/bin'] : [])
-            ?? throw new CliNotFoundException();
+        $home = getenv('HOME') ?: getenv('USERPROFILE');
+        $binary = (new ExecutableFinder())->find('cursor-agent', null, $home ? [$home.'/.local/bin'] : []);
+
+        if (null === $binary) {
+            throw new CliNotFoundException();
+        }
+
+        return $binary;
     }
 }

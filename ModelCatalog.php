@@ -10,7 +10,7 @@ use Symfony\AI\Platform\ModelCatalog\AbstractModelCatalog;
 
 /**
  * The available models depend on the Cursor account and change often, so any name is accepted:
- * the CLI rejects the ones it does not know.
+ * Cursor rejects the ones it does not know.
  */
 final class ModelCatalog extends AbstractModelCatalog
 {

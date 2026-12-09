@@ -31,6 +31,6 @@ trait HttpErrorHandlingTrait
             $this->throwOnHttpError($response);
         }
 
-        throw new RuntimeException(\sprintf('Cursor API returned HTTP %d: %s', $status, $this->extractErrorMessage($response) ?? 'no error message'));
+        throw new RuntimeException(\sprintf('Cursor API returned HTTP %d: "%s"', $status, $this->extractErrorMessage($response) ?? 'no error message'));
     }
 }
